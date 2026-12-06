@@ -7,6 +7,7 @@ import type { PortfolioData } from "@/data/portfolio";
 import { AURORA_HEX, CHIP_ROTATIONS } from "@/components/ui/AuroraHelpers";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ScrollScrubReveal } from "@/components/ui/ScrollScrubReveal";
+import { TiltCard } from "@/components/ui/TiltCard";
 
 interface ExperienceSectionProps {
   readonly experience: PortfolioData["experience"];
@@ -61,11 +62,17 @@ export function ExperienceSection({ experience }: ExperienceSectionProps) {
                 variant={cardIdx % 2 === 0 ? "left" : "right"}
               >
                 <div className={`relative pt-6 ${tiltClass} transition-transform duration-200 hover:rotate-0`}>
-                  {/* Rooftop Telemetry Antenna Motif */}
+                  {/* Rooftop Telemetry Antenna Motif with Pulsing Live Signal */}
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute right-8 top-0 z-20 flex flex-col items-center"
                   >
+                    {!shouldReduceMotion ? (
+                      <span
+                        style={{ backgroundColor: accentHex }}
+                        className="absolute right-0.5 top-0 h-3 w-3 rounded-full animate-ping opacity-60"
+                      />
+                    ) : null}
                     <svg viewBox="0 0 42 30" className="h-7 w-10">
                       <line
                         x1="21"
@@ -111,11 +118,12 @@ export function ExperienceSection({ experience }: ExperienceSectionProps) {
                     <div className="h-2 w-12 rounded-t-md bg-white border-2 border-b-0 border-[#02122F]" />
                   </div>
 
-                  {/* Field-Station Card Panel */}
-                  <article
-                    style={{ boxShadow: `8px 8px 0 ${accentHex}` }}
-                    className="rounded-3xl border-[3.5px] border-[#02122F] bg-[var(--surface-elevated)] p-6 sm:p-7"
-                  >
+                  {/* Field-Station Card Panel with 3D Cursor Tilt */}
+                  <TiltCard maxTilt={3.5}>
+                    <article
+                      style={{ boxShadow: `8px 8px 0 ${accentHex}` }}
+                      className="rounded-3xl border-[3.5px] border-[#02122F] bg-[var(--surface-elevated)] p-6 sm:p-7"
+                    >
                     {/* Organization + Period Pill Header */}
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 font-display text-xs sm:text-sm font-bold text-[var(--text-muted)]">
@@ -144,7 +152,7 @@ export function ExperienceSection({ experience }: ExperienceSectionProps) {
                       {item.metrics.map((metric) => (
                         <div
                           key={metric.label}
-                          className="rounded-2xl border-2 border-[#02122F] bg-[#07152B] p-3 text-white"
+                          className="rounded-2xl border-2 border-[#02122F] bg-[#07152B] p-3 text-white transition-transform duration-150 hover:-translate-y-1"
                         >
                           <p
                             style={{ color: accentHex }}
@@ -246,7 +254,8 @@ export function ExperienceSection({ experience }: ExperienceSectionProps) {
                         ) : null}
                       </AnimatePresence>
                     </div>
-                  </article>
+                    </article>
+                  </TiltCard>
                 </div>
               </ScrollScrubReveal>
             );

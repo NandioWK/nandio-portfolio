@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Mail } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, Mail, Snowflake } from "lucide-react";
 import type { NavItem, PortfolioData, SocialLink } from "@/data/portfolio";
+import { MagneticButton } from "@/components/ui/MagneticButton";
 
 interface FooterSectionProps {
   readonly brandWordmark: string;
@@ -77,22 +78,22 @@ export function FooterSection({
       {/* Interactive Winter Diorama Horizon (Street Lamp + Cool Sunglasses Snowman — Matching step_34_shot_2_d1440_footer_clean.png) */}
       <div className="relative bg-[var(--bg2)] pt-8 sm:pt-12">
         <div className="portfolio-container relative z-10 flex items-end justify-end gap-4 sm:gap-8 pr-4 sm:pr-12 pb-2">
-          {/* Interactive Vintage Street Lamp */}
+          {/* Interactive Vintage Street Lamp (Visible on both Mobile & Desktop) */}
           <button
             type="button"
             onClick={() => setLampOn((prev) => !prev)}
             aria-pressed={lampOn}
             aria-label={lampOn ? "Turn street lamp off" : "Turn street lamp on"}
             title={lampOn ? "Click to dim street lamp" : "Click to light street lamp"}
-            className="group relative hidden sm:flex flex-col items-center cursor-pointer"
+            className="group relative flex flex-col items-center cursor-pointer"
           >
             {lampOn ? (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-3 h-32 w-32 rounded-full bg-[radial-gradient(circle,rgba(255,232,148,0.45)_0%,rgba(46,242,224,0.12)_55%,transparent_75%)]"
+                className="pointer-events-none absolute -top-3 h-32 w-32 rounded-full bg-[radial-gradient(circle,rgba(255,232,148,0.52)_0%,rgba(46,242,224,0.14)_55%,transparent_75%)]"
               />
             ) : null}
-            <svg viewBox="0 0 60 148" className="relative z-10 h-32 w-14">
+            <svg viewBox="0 0 60 148" className="relative z-10 h-24 w-11 sm:h-32 sm:w-14">
               {/* Lantern Top */}
               <polygon
                 points="20,10 40,10 45,28 15,28"
@@ -107,18 +108,30 @@ export function FooterSection({
             </svg>
           </button>
 
-          {/* Interactive Cool Sunglasses Snowman */}
+          {/* Interactive Cool Sunglasses Snowman with Speech Bubble */}
           <motion.button
             type="button"
             onClick={() => {
               setSnowmanWave(true);
-              window.setTimeout(() => setSnowmanWave(false), 900);
+              window.setTimeout(() => setSnowmanWave(false), 1800);
             }}
             whileHover={shouldReduceMotion ? undefined : { y: -4, rotate: -2 }}
             aria-label="Wave hello to the snowman"
             title="Click to wave!"
             className="relative z-10 cursor-pointer"
           >
+            <AnimatePresence>
+              {snowmanWave ? (
+                <motion.span
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 6, scale: 0.85 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4, scale: 0.9 }}
+                  className="pointer-events-none absolute -top-9 right-0 whitespace-nowrap rounded-full border-2 border-[#02122F] bg-[#3DFFA2] px-3 py-1 font-display text-[0.7rem] font-extrabold text-[#02122F] shadow-[3px_3px_0_#FF4FD8]"
+                >
+                  Hi! Let’s build together!
+                </motion.span>
+              ) : null}
+            </AnimatePresence>
             <svg
               viewBox="0 0 150 156"
               className="h-28 w-28 sm:h-36 sm:w-36 drop-shadow-[0_8px_16px_rgba(2,18,47,0.16)]"
@@ -219,22 +232,26 @@ export function FooterSection({
           </p>
 
           <div className="mt-8 flex w-full max-w-md sm:max-w-none flex-col sm:flex-row items-stretch sm:items-center gap-4">
-            <a
-              href={footer.primaryCta.href}
-              className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full border-[3px] border-[#02122F] bg-gradient-to-r from-[#3DFFA2] to-[#2EF2E0] px-7 py-3 font-display text-[0.95rem] font-extrabold text-[#02122F] shadow-[5px_5px_0_#FF4FD8] transition-transform duration-150 hover:-translate-y-1"
-            >
-              <span>{footer.primaryCta.label}</span>
-            </a>
+            <MagneticButton className="w-full sm:w-auto">
+              <a
+                href={footer.primaryCta.href}
+                className="inline-flex min-h-[50px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border-[3px] border-[#02122F] bg-gradient-to-r from-[#3DFFA2] to-[#2EF2E0] px-7 py-3 font-display text-[0.95rem] font-extrabold text-[#02122F] shadow-[5px_5px_0_#FF4FD8] transition-transform duration-150 hover:-translate-y-1"
+              >
+                <span>{footer.primaryCta.label}</span>
+              </a>
+            </MagneticButton>
 
-            <a
-              href={footer.secondaryCta.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full border-[3px] border-[#02122F] bg-[#FF4FD8] px-7 py-3 font-display text-[0.95rem] font-extrabold text-[#02122F] shadow-[5px_5px_0_#3DFFA2] transition-transform duration-150 hover:-translate-y-1"
-            >
-              <span>{footer.secondaryCta.label}</span>
-              <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-            </a>
+            <MagneticButton className="w-full sm:w-auto">
+              <a
+                href={footer.secondaryCta.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[50px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border-[3px] border-[#02122F] bg-[#FF4FD8] px-7 py-3 font-display text-[0.95rem] font-extrabold text-[#02122F] shadow-[5px_5px_0_#3DFFA2] transition-transform duration-150 hover:-translate-y-1"
+              >
+                <span>{footer.secondaryCta.label}</span>
+                <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+              </a>
+            </MagneticButton>
           </div>
         </div>
       </div>
@@ -282,7 +299,18 @@ export function FooterSection({
             ))}
           </div>
 
-          <div className="w-full max-w-2xl border-t border-white/10 pt-5">
+          <div className="flex flex-col items-center gap-3 w-full max-w-2xl border-t border-white/10 pt-5">
+            <button
+              type="button"
+              onClick={() => {
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                window.dispatchEvent(new Event("nandio:replay-intro"));
+              }}
+              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-[#2EF2E0]/40 bg-white/5 px-3.5 py-1 font-display text-xs font-bold text-[#2EF2E0] transition-colors duration-150 hover:bg-[#2EF2E0] hover:text-[#02122F]"
+            >
+              <Snowflake aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>Replay frost intro</span>
+            </button>
             <p className="text-xs text-[#8BA3C5]">{footer.copyrightLine}</p>
           </div>
         </div>

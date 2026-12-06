@@ -2,7 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -49,7 +56,19 @@ export function ProjectsGondola({ projects }: ProjectsGondolaProps) {
   const [scrollRatio, setScrollRatio] = useState(0);
   const [swingDeg, setSwingDeg] = useState(0);
 
+  const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+
+  const { scrollYProgress: sectionProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start 92%", "start 28%"],
+  });
+  const smoothArrival = useSpring(sectionProgress, {
+    stiffness: 140,
+    damping: 26,
+    mass: 0.3,
+  });
+  const cableArrivalX = useTransform(smoothArrival, [0, 1], [86, 0]);
   const dragStateRef = useRef<{
     isDown: boolean;
     moved: boolean;
@@ -140,6 +159,7 @@ export function ProjectsGondola({ projects }: ProjectsGondolaProps) {
 
   return (
     <section
+      ref={sectionRef}
       id="projects"
       className="relative overflow-hidden bg-[var(--bg)] py-20 sm:py-28"
     >
@@ -228,8 +248,15 @@ export function ProjectsGondola({ projects }: ProjectsGondolaProps) {
           className="pointer-events-none absolute inset-x-0 top-[14px] z-0 h-[3px] bg-[#223247] dark:bg-[#8BA3C5]/75"
         />
 
-        <div
+        <motion.div
           ref={trackRef}
+          tabIndex={0}
+          aria-label="Featured projects ski-lift carousel — use arrow keys or drag to scroll"
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") scrollTrackBy(348);
+            if (e.key === "ArrowLeft") scrollTrackBy(-348);
+          }}
+          style={shouldReduceMotion ? undefined : { x: cableArrivalX }}
           onScroll={handleTrackScroll}
           onPointerDown={(e) => {
             if (e.pointerType !== "mouse" || !trackRef.current) return;
@@ -422,7 +449,7 @@ export function ProjectsGondola({ projects }: ProjectsGondolaProps) {
               );
             })}
           </AnimatePresence>
-        </div>
+        </motion.div>
       </div>
 
       {/* Cableway Progress Rail & Swipe Hint */}

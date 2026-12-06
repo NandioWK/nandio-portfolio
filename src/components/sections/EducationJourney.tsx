@@ -71,8 +71,9 @@ export function EducationJourney({ education }: EducationJourneyProps) {
   });
 
   const pathLength = useTransform(smoothProgress, [0.04, 0.92], [0.05, 1]);
-  const mapPanX = useTransform(smoothProgress, [0, 1], [18, -18]);
-  const mapPanY = useTransform(smoothProgress, [0, 1], [-12, 14]);
+  const mapPanX = useTransform(smoothProgress, [0, 0.5, 1], [32, 0, -28]);
+  const mapPanY = useTransform(smoothProgress, [0, 0.5, 1], [-24, 6, 24]);
+  const mapZoom = useTransform(smoothProgress, [0, 0.5, 1], [1.0, 1.12, 1.04]);
 
   useEffect(() => {
     if (shouldReduceMotion) return;
@@ -244,10 +245,12 @@ export function EducationJourney({ education }: EducationJourneyProps) {
               </p>
             </div>
 
-            {/* Right Illustrated Neo-Brutalist Cartographic Atlas */}
+            {/* Right Illustrated Neo-Brutalist Cartographic Atlas with Scroll Camera Zoom */}
             <motion.div
               style={
-                shouldReduceMotion ? undefined : { x: mapPanX, y: mapPanY }
+                shouldReduceMotion
+                  ? undefined
+                  : { x: mapPanX, y: mapPanY, scale: mapZoom }
               }
               className="relative h-full w-full flex items-center justify-center"
             >

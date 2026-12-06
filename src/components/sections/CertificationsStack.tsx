@@ -1,8 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import {
   Award,
   ChevronDown,
@@ -34,6 +40,7 @@ function StickyCertCard({
   readonly reduceMotion: boolean;
   readonly onInspect: (s: CertificationSlab) => void;
 }) {
+  const cardRef = useRef<HTMLElement>(null);
   const accentHex = AURORA_HEX[slab.accent];
   const tilt = reduceMotion ? 0 : SLAB_TILTS[idx % SLAB_TILTS.length] ?? 0;
   const [glarePos, setGlarePos] = useState<{ x: number; y: number; active: boolean }>({
@@ -42,8 +49,15 @@ function StickyCertCard({
     active: false,
   });
 
+  const { scrollYProgress } = useScroll({
+    target: cardRef,
+    offset: ["start 18%", "end -25%"],
+  });
+  const stackScale = useTransform(scrollYProgress, [0, 1], [1, 0.945]);
+
   return (
-    <article
+    <motion.article
+      ref={cardRef}
       onPointerMove={(e) => {
         if (reduceMotion) return;
         const rect = e.currentTarget.getBoundingClientRect();
@@ -55,9 +69,12 @@ function StickyCertCard({
       style={{
         top: `calc(88px + ${idx * 13}px)`,
         boxShadow: `10px 10px 0 ${accentHex}`,
-        transform: `rotate(${tilt}deg)`,
+        rotate: tilt,
+        scale: reduceMotion ? 1 : stackScale,
       }}
-      className="cert-holo-sheen sticky rounded-3xl border-[4px] border-[#02122F] dark:border-[#3DFFA2]/65 bg-[var(--cert-bg)] p-4 sm:p-6 transition-transform duration-200 hover:!rotate-0"
+      whileHover={reduceMotion ? undefined : { rotate: 0, scale: 1.01 }}
+      transition={{ duration: 0.2 }}
+      className="cert-holo-sheen sticky rounded-3xl border-[4px] border-[#02122F] dark:border-[#3DFFA2]/65 bg-[var(--cert-bg)] p-4 sm:p-6"
     >
       {/* Dynamic Cursor-Tracking Holographic Foil Overlay */}
       {glarePos.active ? (
@@ -169,7 +186,7 @@ function StickyCertCard({
           />
         </a>
       </div>
-    </article>
+    </motion.article>
   );
 }
 

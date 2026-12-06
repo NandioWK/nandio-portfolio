@@ -1,11 +1,13 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
 import type { PortfolioData } from "@/data/portfolio";
 import { RoleTyper } from "@/components/interactive/RoleTyper";
 import { Snowglobe } from "@/components/interactive/Snowglobe";
 import { HeroAuroraCanvas } from "@/components/interactive/HeroAuroraCanvas";
+import { MagneticButton } from "@/components/ui/MagneticButton";
 
 interface HeroSectionProps {
   readonly identity: PortfolioData["identity"];
@@ -17,11 +19,23 @@ const LETTER_REST_TILT = [-4.5, 2.5, -2.5, 3.5, -1.5, 2.5] as const;
 const LETTER_REST_Y = [-4, 2, 5, 9, 13, 17] as const;
 
 export function HeroSection({ identity, hero }: HeroSectionProps) {
+  const sectionRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = Boolean(useReducedMotion());
+  const [poppedIndex, setPoppedIndex] = useState<number | null>(null);
   const letters = identity.firstName.split("");
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+
+  const textParallaxY = useTransform(scrollYProgress, [0, 1], [0, 56]);
+  const globeParallaxY = useTransform(scrollYProgress, [0, 1], [0, -34]);
+  const heroFade = useTransform(scrollYProgress, [0, 0.85], [1, 0.35]);
 
   return (
     <section
+      ref={sectionRef}
       id="home"
       style={{ backgroundImage: "var(--hero-bg)" }}
       className="relative overflow-hidden pt-32 pb-20 sm:pt-36 sm:pb-24 lg:pt-32 lg:min-h-[840px] lg:flex lg:items-center text-white"
@@ -47,7 +61,14 @@ export function HeroSection({ identity, hero }: HeroSectionProps) {
 
       <div className="portfolio-container relative z-10 grid grid-cols-1 items-center gap-9 lg:grid-cols-[1.12fr_0.88fr] lg:gap-12">
         {/* Left Column on Desktop / Order-2 Below Snowglobe on Mobile */}
-        <div className="order-2 lg:order-1 flex flex-col items-center text-center lg:items-start lg:text-left">
+        <motion.div
+          style={
+            shouldReduceMotion
+              ? undefined
+              : { y: textParallaxY, opacity: heroFade }
+          }
+          className="order-2 lg:order-1 flex flex-col items-center text-center lg:items-start lg:text-left"
+        >
           <motion.p
             initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -57,7 +78,7 @@ export function HeroSection({ identity, hero }: HeroSectionProps) {
             {hero.eyebrow}
           </motion.p>
 
-          {/* Stepped Wave Neo-Brutalist Letters Matching Juan. Reference */}
+          {/* Stepped Wave Neo-Brutalist Letters with Interactive Click Spin */}
           <h1
             aria-label={`${identity.firstName}${identity.brandDot}`}
             translate="no"
@@ -73,17 +94,27 @@ export function HeroSection({ identity, hero }: HeroSectionProps) {
                 const restY = shouldReduceMotion
                   ? 0
                   : LETTER_REST_Y[idx % LETTER_REST_Y.length] ?? 0;
+                const isPopped = poppedIndex === idx;
 
                 return (
                   <motion.span
                     key={`${char}-${idx}`}
                     data-interactive="true"
+                    onClick={() => {
+                      setPoppedIndex(idx);
+                      window.setTimeout(() => setPoppedIndex(null), 500);
+                    }}
                     initial={
                       shouldReduceMotion
                         ? false
                         : { opacity: 0, y: 36, rotate: -14, scale: 0.8 }
                     }
-                    animate={{ opacity: 1, y: restY, rotate: restRotate, scale: 1 }}
+                    animate={{
+                      opacity: 1,
+                      y: isPopped ? restY - 18 : restY,
+                      rotate: isPopped ? restRotate + 360 : restRotate,
+                      scale: isPopped ? 1.18 : 1,
+                    }}
                     whileHover={
                       shouldReduceMotion
                         ? undefined
@@ -102,7 +133,7 @@ export function HeroSection({ identity, hero }: HeroSectionProps) {
                       type: "spring",
                       stiffness: 280,
                       damping: 18,
-                      delay: 0.08 + idx * 0.055,
+                      delay: isPopped ? 0 : 0.08 + idx * 0.055,
                     }}
                     style={{ textShadow: `5px 5px 0 ${shadowColor}` }}
                     className="inline-block cursor-pointer"
@@ -119,7 +150,7 @@ export function HeroSection({ identity, hero }: HeroSectionProps) {
                   scale: 1,
                   y: shouldReduceMotion ? 0 : 18,
                 }}
-                whileHover={shouldReduceMotion ? undefined : { scale: 1.3 }}
+                whileHover={shouldReduceMotion ? undefined : { scale: 1.35 }}
                 transition={{
                   type: "spring",
                   stiffness: 360,
@@ -172,42 +203,49 @@ export function HeroSection({ identity, hero }: HeroSectionProps) {
             </span>
           </motion.div>
 
-          {/* Primary & Secondary Neo-Brutalist CTAs */}
+          {/* Magnetic Neo-Brutalist CTAs */}
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.5 }}
-            className="mt-7 flex w-full max-w-sm sm:max-w-none flex-col sm:flex-row items-center justify-center lg:justify-start gap-4"
+            className="mt-7 flex w-full max-w-sm sm:max-w-none flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-4"
           >
-            <a
-              href={hero.primaryCta.href}
-              className="group inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border-[3px] border-[#02122F] bg-gradient-to-r from-[#3DFFA2] to-[#2EF2E0] px-7 py-3 font-display text-[0.95rem] font-extrabold text-[#02122F] shadow-[5px_5px_0_#FF4FD8] transition-[transform,box-shadow] duration-150 hover:-translate-y-1 hover:shadow-[7px_7px_0_#FF4FD8] active:translate-y-0"
-            >
-              <span>{hero.primaryCta.label}</span>
-            </a>
+            <MagneticButton className="w-full sm:w-auto">
+              <a
+                href={hero.primaryCta.href}
+                className="group inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border-[3px] border-[#02122F] bg-gradient-to-r from-[#3DFFA2] to-[#2EF2E0] px-7 py-3 font-display text-[0.95rem] font-extrabold text-[#02122F] shadow-[5px_5px_0_#FF4FD8] transition-[transform,box-shadow] duration-150 hover:-translate-y-1 hover:shadow-[7px_7px_0_#FF4FD8]"
+              >
+                <span>{hero.primaryCta.label}</span>
+              </a>
+            </MagneticButton>
 
-            <a
-              href={hero.secondaryCta.href}
-              className="group inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border-[3px] border-[#2EF2E0] bg-[#06152D]/65 px-7 py-3 font-display text-[0.95rem] font-extrabold text-[#2EF2E0] shadow-[5px_5px_0_rgba(155,123,255,0.65)] transition-[transform,background-color,color,box-shadow] duration-150 hover:-translate-y-1 hover:bg-[#2EF2E0] hover:text-[#02122F] hover:shadow-[7px_7px_0_#FF4FD8]"
-            >
-              <span>{hero.secondaryCta.label}</span>
-              <ArrowRight
-                aria-hidden="true"
-                className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1"
-              />
-            </a>
+            <MagneticButton className="w-full sm:w-auto">
+              <a
+                href={hero.secondaryCta.href}
+                className="group inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-full border-[3px] border-[#2EF2E0] bg-[#06152D]/65 px-7 py-3 font-display text-[0.95rem] font-extrabold text-[#2EF2E0] shadow-[5px_5px_0_rgba(155,123,255,0.65)] transition-[transform,background-color,color,box-shadow] duration-150 hover:-translate-y-1 hover:bg-[#2EF2E0] hover:text-[#02122F] hover:shadow-[7px_7px_0_#FF4FD8]"
+              >
+                <span>{hero.secondaryCta.label}</span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1"
+                />
+              </a>
+            </MagneticButton>
           </motion.div>
-        </div>
+        </motion.div>
 
-        {/* Right Column on Desktop / Order-1 Top on Mobile: Real-Physics Snowglobe */}
-        <div className="order-1 lg:order-2 flex justify-center">
+        {/* Right Column on Desktop / Order-1 Top on Mobile: Parallax Real-Physics Snowglobe */}
+        <motion.div
+          style={shouldReduceMotion ? undefined : { y: globeParallaxY }}
+          className="order-1 lg:order-2 flex justify-center"
+        >
           <Snowglobe
             portraitSrc={identity.portraitSrc}
             portraitAlt={identity.portraitAlt}
             shakeLabel={hero.shakeButtonLabel}
             badges={hero.badges}
           />
-        </div>
+        </motion.div>
       </div>
 
       {/* Pine Forest Silhouette Along Bottom Edge */}
