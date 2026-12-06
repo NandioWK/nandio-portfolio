@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   Check,
@@ -23,6 +24,7 @@ interface ContactSectionProps {
 }
 
 export function ContactSection({ identity, contact }: ContactSectionProps) {
+  const shouldReduceMotion = Boolean(useReducedMotion());
   const [statusMessage, setStatusMessage] = useState<string>("");
   const [fieldError, setFieldError] = useState<string>("");
   const [copied, setCopied] = useState(false);
@@ -271,17 +273,55 @@ export function ContactSection({ identity, contact }: ContactSectionProps) {
                     type="button"
                     onClick={handleCopyEmail}
                     style={{ touchAction: "manipulation" }}
-                    className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-full border-[3px] border-[#02122F] bg-[var(--bg)] px-5 py-3 font-display text-xs sm:text-sm font-extrabold text-[var(--text)] shadow-[4px_4px_0_#9B7BFF] transition-transform duration-150 hover:-translate-y-0.5"
+                    className={`inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-full border-[3px] border-[#02122F] px-5 py-3 font-display text-xs sm:text-sm font-extrabold shadow-[4px_4px_0_#9B7BFF] transition-[transform,background-color,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 active:scale-[0.97] ${
+                      copied
+                        ? "bg-[#3DFFA2] text-[#02122F]"
+                        : "bg-[var(--bg)] text-[var(--text)]"
+                    }`}
                   >
-                    {copied ? (
-                      <Check
-                        aria-hidden="true"
-                        className="h-4 w-4 text-[#008955]"
-                      />
-                    ) : (
-                      <Copy aria-hidden="true" className="h-4 w-4" />
-                    )}
-                    <span>{contact.fields.copyLabel}</span>
+                    <AnimatePresence mode="wait" initial={false}>
+                      {copied ? (
+                        <motion.span
+                          key="copied"
+                          initial={
+                            shouldReduceMotion
+                              ? false
+                              : { opacity: 0, filter: "blur(2px)", scale: 0.94 }
+                          }
+                          animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
+                          exit={
+                            shouldReduceMotion
+                              ? undefined
+                              : { opacity: 0, filter: "blur(2px)", scale: 0.94 }
+                          }
+                          transition={{ duration: 0.16 }}
+                          className="inline-flex items-center gap-1.5"
+                        >
+                          <Check aria-hidden="true" className="h-4 w-4" />
+                          <span>Email Copied!</span>
+                        </motion.span>
+                      ) : (
+                        <motion.span
+                          key="copy"
+                          initial={
+                            shouldReduceMotion
+                              ? false
+                              : { opacity: 0, filter: "blur(2px)", scale: 0.94 }
+                          }
+                          animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
+                          exit={
+                            shouldReduceMotion
+                              ? undefined
+                              : { opacity: 0, filter: "blur(2px)", scale: 0.94 }
+                          }
+                          transition={{ duration: 0.16 }}
+                          className="inline-flex items-center gap-1.5"
+                        >
+                          <Copy aria-hidden="true" className="h-4 w-4" />
+                          <span>{contact.fields.copyLabel}</span>
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
                   </button>
                 </div>
 
@@ -325,9 +365,24 @@ export function ContactSection({ identity, contact }: ContactSectionProps) {
                 </div>
 
                 <ul className="space-y-4 p-6 sm:p-7">
-                  {infoRows.map((row) => (
-                    <li key={row.id} className="flex items-start gap-3.5">
-                      <div className="relative flex h-11 w-11 shrink-0 items-center justify-center">
+                  {infoRows.map((row, rIdx) => (
+                    <motion.li
+                      key={row.id}
+                      initial={
+                        shouldReduceMotion ? false : { opacity: 0, x: 16 }
+                      }
+                      whileInView={
+                        shouldReduceMotion ? undefined : { opacity: 1, x: 0 }
+                      }
+                      viewport={{ once: true, margin: "-30px" }}
+                      transition={{
+                        duration: 0.3,
+                        delay: rIdx * 0.055,
+                        ease: [0.23, 1, 0.32, 1],
+                      }}
+                      className="group flex items-start gap-3.5"
+                    >
+                      <div className="relative flex h-11 w-11 shrink-0 items-center justify-center transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-110 group-hover:rotate-6">
                         <span
                           aria-hidden="true"
                           className="clip-hex absolute inset-0.5 translate-x-[2px] translate-y-[2px] bg-[#02122F]"
@@ -365,7 +420,7 @@ export function ContactSection({ identity, contact }: ContactSectionProps) {
                           </p>
                         )}
                       </div>
-                    </li>
+                    </motion.li>
                   ))}
                 </ul>
               </div>

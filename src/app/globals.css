@@ -4,6 +4,9 @@
 :root {
   color-scheme: light;
   --nav-h: 80px;
+  --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   /* Base Winter Arctic Palette (Reverse-Engineered from enjuen.vercel.app) */
   --moonlight: #f5ecdd;
@@ -366,6 +369,107 @@ html.dark .section-title-bar {
   display: none;
 }
 
+/* Kinetic Infinite Marquee (GPU-Composited translate3d) */
+@keyframes marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee-left {
+  animation: marquee-left 28s linear infinite;
+}
+
+.animate-marquee-right {
+  animation: marquee-right 32s linear infinite;
+}
+
+.marquee-track:hover .animate-marquee-left,
+.marquee-track:hover .animate-marquee-right {
+  animation-play-state: paused;
+}
+
+/* Twinkling Starfield & Periodic Shooting Star in Footer Sky */
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+.animate-star-twinkle {
+  animation: star-twinkle var(--twinkle-dur, 3.2s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+
+@keyframes shooting-star {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-28deg) scaleX(0.3);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+    transform: translate3d(-90px, 48px, 0) rotate(-28deg) scaleX(1);
+  }
+  16% {
+    opacity: 0;
+    transform: translate3d(-340px, 180px, 0) rotate(-28deg) scaleX(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-340px, 180px, 0) rotate(-28deg) scaleX(0.7);
+  }
+}
+
+.animate-shooting-star {
+  animation: shooting-star 7.5s var(--ease-out-expo) infinite;
+}
+
+/* Orbiting Satellite Dot Around Snowglobe */
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-orbit-slow {
+  animation: orbit-spin 16s linear infinite;
+}
+
+/* Ambient Floating Aurora Orb Drift */
+@keyframes orb-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -22px, 0) scale(1.08);
+  }
+}
+
+.animate-orb-float {
+  animation: orb-float 9s ease-in-out infinite;
+}
+
 /* Strict Reduced-Motion Compliance */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -377,7 +481,13 @@ html.dark .section-title-bar {
   .animate-globe-shake,
   .snow-particle,
   .animate-seal-spin,
-  .gondola-sway {
+  .gondola-sway,
+  .animate-marquee-left,
+  .animate-marquee-right,
+  .animate-star-twinkle,
+  .animate-shooting-star,
+  .animate-orbit-slow,
+  .animate-orb-float {
     animation: none !important;
     transform: none !important;
   }

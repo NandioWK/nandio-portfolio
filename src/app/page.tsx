@@ -1,5 +1,6 @@
 import { portfolioData } from "@/data/portfolio";
 import { WinterAtmosphere } from "@/components/interactive/WinterAtmosphere";
+import { KineticMarquee } from "@/components/interactive/KineticMarquee";
 import { IntroGate } from "@/components/layout/IntroGate";
 import { Navbar } from "@/components/layout/Navbar";
 import { ScrollThermometer } from "@/components/layout/ScrollThermometer";
@@ -38,6 +39,8 @@ export default function HomePage() {
           identity={portfolioData.identity}
           hero={portfolioData.hero}
         />
+
+        <KineticMarquee />
 
         <AboutSection about={portfolioData.about} />
 

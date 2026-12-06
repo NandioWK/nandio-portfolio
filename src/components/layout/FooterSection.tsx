@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Mail, Snowflake } from "lucide-react";
 import type { NavItem, PortfolioData, SocialLink } from "@/data/portfolio";
@@ -61,6 +61,19 @@ function SocialCircleIcon({ icon }: { readonly icon: SocialLink["icon"] }) {
       return <Mail aria-hidden="true" className="h-4 w-4" />;
   }
 }
+
+const FOOTER_STARS = [
+  { id: 1, left: "8%", top: "18%", size: 3, dur: "2.8s", delay: "0s" },
+  { id: 2, left: "19%", top: "32%", size: 4, dur: "3.6s", delay: "0.8s" },
+  { id: 3, left: "31%", top: "14%", size: 2.5, dur: "2.5s", delay: "1.4s" },
+  { id: 4, left: "46%", top: "24%", size: 3.5, dur: "4.0s", delay: "0.3s" },
+  { id: 5, left: "62%", top: "16%", size: 4, dur: "3.1s", delay: "1.9s" },
+  { id: 6, left: "74%", top: "28%", size: 3, dur: "2.9s", delay: "0.6s" },
+  { id: 7, left: "86%", top: "20%", size: 4.5, dur: "3.8s", delay: "1.2s" },
+  { id: 8, left: "92%", top: "48%", size: 3, dur: "3.3s", delay: "2.1s" },
+  { id: 9, left: "68%", top: "64%", size: 2.5, dur: "2.7s", delay: "0.9s" },
+  { id: 10, left: "81%", top: "74%", size: 3.5, dur: "3.5s", delay: "1.6s" },
+] as const;
 
 export function FooterSection({
   brandWordmark,
@@ -209,6 +222,26 @@ export function FooterSection({
         style={{ backgroundImage: "var(--footer-cta-bg)" }}
         className="relative overflow-hidden border-t-4 border-white py-16 sm:py-24"
       >
+        {/* Twinkling Midnight Starfield + Shooting Star */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          {FOOTER_STARS.map((star) => (
+            <span
+              key={star.id}
+              style={
+                {
+                  left: star.left,
+                  top: star.top,
+                  width: `${star.size}px`,
+                  height: `${star.size}px`,
+                  "--twinkle-dur": star.dur,
+                  "--twinkle-delay": star.delay,
+                } as CSSProperties
+              }
+              className="animate-star-twinkle absolute rounded-full bg-white shadow-[0_0_8px_#2EF2E0]"
+            />
+          ))}
+          <span className="animate-shooting-star absolute right-[12%] top-[14%] h-[2px] w-28 rounded-full bg-gradient-to-l from-white via-[#3DFFA2] to-transparent" />
+        </div>
         {/* Top Pine-Icicle Trim */}
         <svg
           aria-hidden="true"

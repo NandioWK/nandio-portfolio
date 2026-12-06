@@ -49,14 +49,15 @@ export function HeroSection({ identity, hero }: HeroSectionProps) {
       {/* Live Flowing Northern-Lights Aurora Canvas */}
       <HeroAuroraCanvas />
 
-      {/* Ambient Frost Moon Glows */}
+      {/* Ambient Floating Frost Moon & Aurora Orbs */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-[#8BA3C5]/15 blur-xl"
+        className="animate-orb-float pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-[#8BA3C5]/18 blur-xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-24 right-12 h-72 w-72 rounded-full bg-[#9B7BFF]/12 blur-2xl"
+        style={{ animationDelay: "-4.5s" }}
+        className="animate-orb-float pointer-events-none absolute top-24 right-12 h-72 w-72 rounded-full bg-[#9B7BFF]/18 blur-2xl"
       />
 
       <div className="portfolio-container relative z-10 grid grid-cols-1 items-center gap-9 lg:grid-cols-[1.12fr_0.88fr] lg:gap-12">
@@ -144,7 +145,7 @@ export function HeroSection({ identity, hero }: HeroSectionProps) {
               })}
 
               <motion.span
-                initial={shouldReduceMotion ? false : { opacity: 0, scale: 0 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
                 animate={{
                   opacity: 1,
                   scale: 1,

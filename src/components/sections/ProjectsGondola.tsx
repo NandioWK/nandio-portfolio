@@ -354,16 +354,32 @@ export function ProjectsGondola({ projects }: ProjectsGondolaProps) {
                     {/* Glazed Cabin Body */}
                     <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
                       <div>
-                        {/* Interactive Glazed Window Button (Opens Lightbox) */}
-                        <button
+                        {/* Interactive Glazed Window Button with Emil clip-path Curtain Reveal */}
+                        <motion.button
                           type="button"
+                          initial={
+                            shouldReduceMotion
+                              ? false
+                              : { clipPath: "inset(0 0 100% 0)" }
+                          }
+                          whileInView={
+                            shouldReduceMotion
+                              ? undefined
+                              : { clipPath: "inset(0 0 0% 0)" }
+                          }
+                          viewport={{ once: true, margin: "-40px" }}
+                          transition={{
+                            duration: 0.55,
+                            delay: Math.min(carIdx * 0.06, 0.28),
+                            ease: [0.23, 1, 0.32, 1],
+                          }}
                           onClick={() => {
                             if (!dragStateRef.current.moved) {
                               setActiveProject(project);
                             }
                           }}
                           aria-label={`Inspect ${project.title} preview`}
-                          className="group/win relative mb-4 block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-xl border-2 border-[#02122F] bg-[#081C38] text-left"
+                          className="group/win relative mb-4 block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-xl border-2 border-[#02122F] bg-[#081C38] text-left active:scale-[0.98]"
                         >
                           <Image
                             src={project.image}
@@ -380,7 +396,7 @@ export function ProjectsGondola({ projects }: ProjectsGondolaProps) {
                             <Expand aria-hidden="true" className="h-3 w-3" />
                             Preview
                           </span>
-                        </button>
+                        </motion.button>
 
                         <div className="flex items-center justify-between gap-2 text-[0.72rem] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                           <span>{project.createdDate}</span>

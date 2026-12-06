@@ -234,11 +234,16 @@ export function Snowglobe({
           data-interactive="true"
           className="relative cursor-pointer transition-transform duration-200 ease-out"
         >
-          {/* Outer Aurora Orbit Ring */}
+          {/* Outer Aurora Orbit Ring + Orbiting Satellite Gems */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -inset-3.5 sm:-inset-5 rounded-full border border-[#FF4FD8]/55 shadow-[0_0_46px_rgba(46,242,224,0.28)]"
-          />
+          >
+            <div className="animate-orbit-slow absolute inset-0 rounded-full">
+              <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-[#3DFFA2] shadow-[0_0_12px_#3DFFA2]" />
+              <span className="absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-[#FF4FD8] shadow-[0_0_10px_#FF4FD8]" />
+            </div>
+          </div>
 
           {/* Glass Globe Sphere */}
           <div className="relative h-[228px] w-[228px] sm:h-[304px] sm:w-[304px] lg:h-[344px] lg:w-[344px] overflow-hidden rounded-full border-[4px] border-[#2EF2E0] bg-[#081C38] shadow-[inset_0_0_36px_rgba(46,242,224,0.5),0_22px_54px_rgba(2,18,47,0.68)]">
