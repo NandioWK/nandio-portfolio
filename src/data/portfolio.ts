@@ -275,7 +275,7 @@ export const portfolioData: PortfolioData = {
       "UI/UX Designer",
       "Bogor Web Developer",
     ],
-    canonicalUrl: "https://nandiodifa.netlify.app",
+    canonicalUrl: "https://nandio-portfolio.vercel.app",
     ogImage: "/images/profile/nandio-portrait.jpg",
   },
 
